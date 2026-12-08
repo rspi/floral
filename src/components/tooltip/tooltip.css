@@ -55,40 +55,25 @@
 
   &.left {
     transform: translateX(-50%) translateY(-50%) rotate(315deg);
-    left: calc(anchor(--tooltip right) - 1px);
-    top: anchor(--tooltip center);
+    left: 100%;
+    top: var(--arrow-y, 50%);
   }
 
   &.right {
     transform: translateX(-50%) translateY(-50%) rotate(135deg);
-    left: calc(anchor(--tooltip left) + 1px);
-    top: anchor(--tooltip center);
+    left: 0;
+    top: var(--arrow-y, 50%);
   }
 
   &.top {
-    transform: translatex(-50%) translatey(-50%) rotate(45deg);
-    top: calc(anchor(--tooltip bottom) - 1px);
-    left: anchor(--anchor center);
+    transform: translateX(-50%) translateY(-50%) rotate(45deg);
+    top: 100%;
+    left: var(--arrow-x, 50%);
   }
 
   &.bottom {
     transform: translateX(-50%) translateY(-50%) rotate(225deg);
-    top: calc(anchor(--tooltip top) + 1px);
-    left: anchor(--anchor center);
-  }
-
-  /* Animation */
-  opacity: 0;
-  transition:
-    opacity var(--ds-transition),
-    display var(--ds-transition) allow-discrete,
-    overlay var(--ds-transition) allow-discrete;
-
-  &:popover-open {
-    opacity: 1;
-
-    @starting-style {
-      opacity: 0;
-    }
+    top: 0;
+    left: var(--arrow-x, 50%);
   }
 }

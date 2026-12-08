@@ -4,16 +4,16 @@ import { CustomElement } from "../../utils.js";
 const html = `
 <div id="tooltip" role="tooltip" popover="manual">
   <slot name="content"></slot>
+  <div id="arrow"></div>
 </div>
-<div id="arrow" popover="manual"></div>
 <div id="anchor">
   <slot></slot>
 </div>
   `;
 
 // Quirks
-// 1. The reason #arrow is not inside #tooltip is because anchor() stops working on #arrow when #tooltip is a popover.
-// 2. The reason for popover="manual" is because we need two popover elements.
+// 1. The reason #arrow uses JS-computed --arrow-x / --arrow-y instead of anchor(--anchor center) is because anchor() against #anchor stops working inside the #tooltip popover, and keeping #arrow inside #tooltip ensures both animate in the same opacity/transform layer without exposing the covered border during fades.
+// 2. The reason for popover="manual" is to have full control over show/hide timing and hover/focus interactions.
 // 3. The reason for not using position-try-fallbacks is because it was not working well when scrolling.
 
 const fitsInPosition = (rect, anchorRect, position) => {
@@ -91,7 +91,6 @@ window.customElements.define(
       const delay = parseInt(this.delay || "500", 10);
       this.#showTimeout = setTimeout(() => {
         this.#tooltip.showPopover();
-        this.#arrow.showPopover();
         this.#updatePosition();
 
         this.#positionController?.abort();
@@ -111,7 +110,6 @@ window.customElements.define(
 
     #handleHide = () => {
       this.#tooltip.hidePopover();
-      this.#arrow.hidePopover();
       this.#positionController?.abort();
     };
 
@@ -136,6 +134,43 @@ window.customElements.define(
 
       this.#arrow.classList.remove("top", "bottom", "left", "right");
       this.#arrow.classList.add(finalPosition);
+
+      const rect = this.#tooltip.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const { a: scaleX = 1, d: scaleY = 1 } = new DOMMatrix(
+          getComputedStyle(this.#tooltip).transform,
+        );
+        const unscaledWidth = rect.width / (scaleX || 1);
+        const unscaledHeight = rect.height / (scaleY || 1);
+        const unscaledLeft = rect.left + (rect.width - unscaledWidth) / 2;
+        const unscaledTop = rect.top + (rect.height - unscaledHeight) / 2;
+
+        const arrowX =
+          anchorRect.left +
+          anchorRect.width / 2 -
+          unscaledLeft -
+          this.#tooltip.clientLeft;
+        const arrowY =
+          anchorRect.top +
+          anchorRect.height / 2 -
+          unscaledTop -
+          this.#tooltip.clientTop;
+
+        const minPad = 6;
+        const innerWidth = unscaledWidth - this.#tooltip.clientLeft * 2;
+        const innerHeight = unscaledHeight - this.#tooltip.clientTop * 2;
+        const clampedX = Math.max(
+          minPad,
+          Math.min(innerWidth - minPad, arrowX),
+        );
+        const clampedY = Math.max(
+          minPad,
+          Math.min(innerHeight - minPad, arrowY),
+        );
+
+        this.#tooltip.style.setProperty("--arrow-x", `${clampedX}px`);
+        this.#tooltip.style.setProperty("--arrow-y", `${clampedY}px`);
+      }
     };
 
     #handleKeyDown = (e) => {
