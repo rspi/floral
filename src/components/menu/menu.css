@@ -1,0 +1,24 @@
+:host {
+  display: inline-block;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+
+  background: var(--ds-color-surface-3);
+  color: var(--ds-color-text);
+  padding: var(--ds-space-xs);
+  border-radius: var(--ds-radius);
+  border: 1px solid var(--ds-color-surface-5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+::slotted(hr) {
+  border: 0;
+  border-top: 1px solid var(--ds-color-surface-5);
+  margin: var(--ds-space-xs) 0;
+  width: 100%;
+}

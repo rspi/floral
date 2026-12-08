@@ -72,6 +72,11 @@ function renderAttributesTable(attributes, activeAttrs) {
   `;
 }
 
+function formatDescription(desc) {
+  if (!desc) return "";
+  return escapeHtml(desc).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
 function renderSlotsTable(slots) {
   if (!slots || Object.keys(slots).length === 0) return "";
 
@@ -80,7 +85,7 @@ function renderSlotsTable(slots) {
       ([name, desc]) => `
       <tr>
         <td><code>${name}</code></td>
-        <td>${desc}</td>
+        <td>${formatDescription(desc)}</td>
       </tr>
     `,
     )
@@ -119,7 +124,7 @@ function renderCssVariablesTable(cssVariables) {
       ([name, desc]) => `
       <tr>
         <td><code>${name}</code></td>
-        <td>${desc}</td>
+        <td>${formatDescription(desc)}</td>
       </tr>
     `,
     )

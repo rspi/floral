@@ -2,7 +2,7 @@ const discoveredComponents = new Map();
 const originalDefine = window.customElements.define;
 
 window.customElements.define = function (name, constructor, options) {
-  if (name.startsWith("ds-")) {
+  if (name.startsWith("ds-") && !constructor.meta?.hidden) {
     const slug = name.replace("ds-", "");
     discoveredComponents.set(slug, { name, constructor });
   }
