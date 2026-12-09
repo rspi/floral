@@ -110,6 +110,12 @@ window.customElements.define(
       }
     };
 
+    focus(options) {
+      const enabled = this.#getEnabledItems();
+      const active = enabled.find((el) => el.isTabActive) ?? enabled[0];
+      active?.focus(options);
+    }
+
     handleStateChange(name, oldValue, newValue) {
       if (name === "aria-label") {
         this.internals.ariaLabel = newValue ?? null;
