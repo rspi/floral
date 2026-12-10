@@ -16,6 +16,25 @@ const html = `
 // 2. The reason for popover="manual" is to have full control over show/hide timing and hover/focus interactions.
 // 3. The reason for not using position-try-fallbacks is because it was not working well when scrolling.
 
+const getUnscaledRect = (el) => {
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return rect;
+
+  const width = el.offsetWidth;
+  const height = el.offsetHeight;
+  const left = rect.left + (rect.width - width) / 2;
+  const top = rect.top + (rect.height - height) / 2;
+
+  return {
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+  };
+};
+
 const fitsInPosition = (rect, anchorRect, position) => {
   const inViewport =
     rect.top >= 0 &&
@@ -119,54 +138,40 @@ window.customElements.define(
       const anchorRect = this.#anchor.getBoundingClientRect();
 
       let finalPosition = preferred;
+      let rect;
       for (const pos of trials) {
         this.#tooltip.style.setProperty("position-area", pos);
-        const rect = this.#tooltip.getBoundingClientRect();
+        const candidate = getUnscaledRect(this.#tooltip);
 
-        if (rect.width === 0) continue;
+        if (candidate.width === 0) continue;
 
-        if (fitsInPosition(rect, anchorRect, pos)) {
+        if (fitsInPosition(candidate, anchorRect, pos)) {
           finalPosition = pos;
+          rect = candidate;
           break;
         }
       }
-      this.#tooltip.style.setProperty("position-area", finalPosition);
+      if (!rect) {
+        this.#tooltip.style.setProperty("position-area", finalPosition);
+        rect = getUnscaledRect(this.#tooltip);
+      }
 
       this.#arrow.classList.remove("top", "bottom", "left", "right");
       this.#arrow.classList.add(finalPosition);
 
-      const rect = this.#tooltip.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const { a: scaleX = 1, d: scaleY = 1 } = new DOMMatrix(
-          getComputedStyle(this.#tooltip).transform,
-        );
-        const unscaledWidth = rect.width / (scaleX || 1);
-        const unscaledHeight = rect.height / (scaleY || 1);
-        const unscaledLeft = rect.left + (rect.width - unscaledWidth) / 2;
-        const unscaledTop = rect.top + (rect.height - unscaledHeight) / 2;
-
+        const { clientLeft, clientTop, clientWidth, clientHeight } =
+          this.#tooltip;
         const arrowX =
-          anchorRect.left +
-          anchorRect.width / 2 -
-          unscaledLeft -
-          this.#tooltip.clientLeft;
+          anchorRect.left + anchorRect.width / 2 - rect.left - clientLeft;
         const arrowY =
-          anchorRect.top +
-          anchorRect.height / 2 -
-          unscaledTop -
-          this.#tooltip.clientTop;
+          anchorRect.top + anchorRect.height / 2 - rect.top - clientTop;
 
         const minPad = 6;
-        const innerWidth = unscaledWidth - this.#tooltip.clientLeft * 2;
-        const innerHeight = unscaledHeight - this.#tooltip.clientTop * 2;
-        const clampedX = Math.max(
-          minPad,
-          Math.min(innerWidth - minPad, arrowX),
-        );
-        const clampedY = Math.max(
-          minPad,
-          Math.min(innerHeight - minPad, arrowY),
-        );
+        const padX = Math.min(minPad, clientWidth / 2);
+        const padY = Math.min(minPad, clientHeight / 2);
+        const clampedX = Math.max(padX, Math.min(clientWidth - padX, arrowX));
+        const clampedY = Math.max(padY, Math.min(clientHeight - padY, arrowY));
 
         this.#tooltip.style.setProperty("--arrow-x", `${clampedX}px`);
         this.#tooltip.style.setProperty("--arrow-y", `${clampedY}px`);

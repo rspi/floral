@@ -11,7 +11,6 @@
   position: absolute;
   position-anchor: --anchor;
   position-area: top;
-  anchor-name: --tooltip;
 
   /* Styles */
   overflow: visible;
@@ -35,6 +34,7 @@
   &:popover-open {
     opacity: 1;
     transform: scale(1);
+    will-change: transform, opacity;
 
     @starting-style {
       opacity: 0;
