@@ -54,10 +54,26 @@ window.customElements.define(
       }
     };
 
-    #focusItem(item) {
+    #focusItem(item, options) {
       if (!item || item.disabled) return;
       this.#syncTabActive(item);
-      item.focus({ focusVisible: true });
+      item.focus(options);
+    }
+
+    focus(options) {
+      const enabled = this.#getEnabledItems();
+      const active = enabled.find((el) => el.isTabActive) ?? enabled[0];
+      this.#focusItem(active, options);
+    }
+
+    focusFirst(options) {
+      const enabled = this.#getEnabledItems();
+      this.#focusItem(enabled[0], options);
+    }
+
+    focusLast(options) {
+      const enabled = this.#getEnabledItems();
+      this.#focusItem(enabled[enabled.length - 1], options);
     }
 
     #handleFocusIn = (e) => {
@@ -79,24 +95,24 @@ window.customElements.define(
           e.preventDefault();
           const nextIndex =
             currentIndex === -1 ? 0 : (currentIndex + 1) % enabled.length;
-          this.#focusItem(enabled[nextIndex]);
+          this.#focusItem(enabled[nextIndex], { focusVisible: true });
           break;
         }
         case "ArrowUp": {
           e.preventDefault();
           const prevIndex =
             currentIndex <= 0 ? enabled.length - 1 : currentIndex - 1;
-          this.#focusItem(enabled[prevIndex]);
+          this.#focusItem(enabled[prevIndex], { focusVisible: true });
           break;
         }
         case "Home": {
           e.preventDefault();
-          this.#focusItem(enabled[0]);
+          this.#focusItem(enabled[0], { focusVisible: true });
           break;
         }
         case "End": {
           e.preventDefault();
-          this.#focusItem(enabled[enabled.length - 1]);
+          this.#focusItem(enabled[enabled.length - 1], { focusVisible: true });
           break;
         }
         case "Enter":

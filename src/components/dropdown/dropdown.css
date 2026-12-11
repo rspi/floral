@@ -1,0 +1,72 @@
+:host {
+  display: inline-block;
+}
+
+.anchor {
+  display: inline-block;
+  anchor-name: --anchor;
+}
+
+.panel {
+  position: fixed;
+  inset: auto;
+  position-anchor: --anchor;
+  position-area: bottom span-right;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  position-visibility: anchors-visible;
+
+  margin: var(--ds-space-xs) 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+
+  /* Animation */
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity var(--ds-transition),
+    transform var(--ds-transition),
+    display var(--ds-transition) allow-discrete,
+    overlay var(--ds-transition) allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    transform: scale(1);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+:host(:state(position-top)) .panel {
+  position-area: top span-right;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  margin: var(--ds-space-xs) 0;
+}
+
+:host(:state(position-left)) .panel {
+  position-area: left span-bottom;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block;
+  margin: 0 var(--ds-space-xs);
+}
+
+:host(:state(position-right)) .panel {
+  position-area: right span-bottom;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block;
+  margin: 0 var(--ds-space-xs);
+}
